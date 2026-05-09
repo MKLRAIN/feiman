@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试</title>
+</head>
+<body>
+    <h1>后端API测试</h1>
+    <button onclick="testAPI()">测试API调用</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                console.log('🚀 开始测试API...');
+                
+                // 测试不需要认证的API
+                const response = await fetch('http://localhost:3000/api/knowledge-points', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📡 响应状态:', response.status);
+                console.log('📡 响应头:', response.headers);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ 获取数据成功:', data);
+                    
+                    resultDiv.innerHTML = `
+                        <h2>✅ API调用成功</h2>
+                        <p>数据条数: ${data.length}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ API调用失败:', response.status, errorText);
+                    resultDiv.innerHTML = `
+                        <h2>❌ API调用失败</h2>
+                        <p>状态码: ${response.status}</p>
+                        <p>错误信息: ${errorText}</p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('❌ 网络错误:', error);
+                resultDiv.innerHTML = `
+                    <h2>❌ 网络错误</h2>
+                    <p>错误信息: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.onload = testAPI;
+    </script>
+</body>
+</html>
